@@ -1,7 +1,20 @@
-<html>
+<!doctype html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A Museum of My Day</title>
+    <link rel="stylesheet" href="assets/audio-controls.css">
+    <script src="assets/audio-controls.js" defer></script>
     <style>
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
       body {
+        margin: 0;
+        height: 100%;
         min-height: 100vh;
         isolation: isolate;
         background-color: #f0f0f0;
@@ -19,12 +32,52 @@
         z-index: -1;
         pointer-events: none;
       }
+      .panorama-scene {
+        position: relative;
+        width: max-content;
+        height: 100%;
+        transform: translate3d(calc(50vw - 50% + var(--panorama-offset, 0px)), 0, 0);
+        transition: transform 180ms ease-out;
+      }
       .panorama-image {
         display: block;
-        width: 300%;
+        width: auto;
         height: 100%;
-        transform: translate3d(calc(-33.333333% + var(--panorama-offset, 0px)), 0, 0);
-        transition: transform 180ms ease-out;
+        max-width: none;
+      }
+      .gallery-painting {
+        position: absolute;
+        z-index: 1;
+        object-fit: cover;
+      }
+      #uploaded-painting {
+        z-index: 2;
+      }
+      .painting-label {
+        position: absolute;
+        z-index: 3;
+        margin: 0;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        color: #333;
+        font-family: Georgia, serif;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .gallery-title {
+        position: absolute;
+        z-index: 1;
+        color: #333;
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: 0 1px 5px rgba(255, 255, 255, 0.9);
+        transform: translateX(-50%);
+        white-space: nowrap;
       }
       .panorama-controls {
         position: fixed;
@@ -34,6 +87,22 @@
         transform: translateY(-50%);
         pointer-events: none;
       }
+      @keyframes nudge-left {
+        0%, 100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(-8px);
+        }
+      }
+      @keyframes nudge-right {
+        0%, 100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(8px);
+        }
+      }
       .panorama-controls button {
         width: 44px;
         height: 44px;
@@ -42,13 +111,50 @@
         background: rgba(51, 51, 51, 0.8);
         color: white;
         font: inherit;
-        font-size: 24px;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1;
         cursor: pointer;
         pointer-events: auto;
+      }
+      #pan-left {
+        animation: nudge-left 1.8s ease-in-out infinite;
+      }
+      #pan-right {
+        animation: nudge-right 1.8s ease-in-out infinite;
       }
       .panorama-controls button:disabled {
         opacity: 0.4;
         cursor: default;
+        animation-play-state: paused;
+      }
+      .start-button {
+        position: fixed;
+        bottom: clamp(24px, 6vh, 60px);
+        left: 50%;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 140px;
+        padding: 14px 28px;
+        transform: translateX(-50%);
+        border: 0;
+        border-radius: 999px;
+        background: #333;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+        color: white;
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .start-button:hover {
+        background: #514740;
+      }
+      .start-button:focus-visible {
+        outline: 3px solid #9a6b45;
+        outline-offset: 3px;
       }
       header, footer {
         background-color: #333;
@@ -62,87 +168,185 @@
       h1, h2, h3 {
         margin: 0;
       }
+      .page-title {
+        position: fixed;
+        top: clamp(36px, 7vh, 64px);
+        right: 16px;
+        left: 16px;
+        z-index: 1;
+        color: #333;
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        font-size: clamp(2rem, 6vw, 5rem);
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        line-height: 1.1;
+        text-align: center;
+        text-shadow: 0 2px 14px rgba(255, 255, 255, 0.9);
+        pointer-events: none;
+      }
       @media (prefers-reduced-motion: reduce) {
-        .panorama-image {
+        .panorama-scene {
           transition: none;
+        }
+        .panorama-controls button {
+          animation: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .page-title {
+          top: 72px;
         }
       }
     </style>
   </head>
   <body>
-<div class="panorama-viewport" aria-hidden="true">
-  <svg class="panorama-image" viewBox="0 0 3000 1000" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#b9d8e6"/>
-        <stop offset="1" stop-color="#f8dfc7"/>
-      </linearGradient>
-      <linearGradient id="foreground" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#739b83"/>
-        <stop offset="1" stop-color="#3e6858"/>
-      </linearGradient>
-    </defs>
-    <rect width="3000" height="1000" fill="url(#sky)"/>
-    <circle cx="1500" cy="250" r="115" fill="#ffe8ae" opacity="0.9"/>
-    <g fill="#fff" opacity="0.55">
-      <path d="M170 220c15-46 78-49 99-12 38-20 83 2 82 40H157c-29-2-26-31 13-28z"/>
-      <path d="M830 150c18-49 84-48 103-10 37-20 82 4 80 41H817c-28-3-25-30 13-31z"/>
-      <path d="M2010 240c16-44 75-48 97-12 34-18 77 3 77 39h-190c-27-1-24-25 16-27z"/>
-      <path d="M2600 145c15-39 67-41 88-10 32-17 68 2 68 34h-169c-24-2-21-22 13-24z"/>
-    </g>
-    <path d="M0 690 210 470 370 620 620 330 850 650 1080 430 1320 670 1535 385 1770 660 2010 410 2250 680 2480 360 2700 650 2870 480 3000 600V1000H0Z" fill="#9bb9bd"/>
-    <path d="M0 760 260 590 510 720 760 500 1020 740 1280 550 1500 740 1740 520 1990 730 2230 555 2470 750 2740 520 3000 710V1000H0Z" fill="#739698"/>
-    <path d="M0 770c270-100 430 55 690-15s430-100 690-10 450 90 690 10 500-50 930 30v215H0Z" fill="#91aa83"/>
-    <path d="M0 850c280-75 480 55 760 0s500-70 760 0 490 60 730-5 500-35 750 15v140H0Z" fill="url(#foreground)"/>
-    <g fill="#345849">
-      <path d="m190 850 70-180 70 180h-43l64 100H169l64-100z"/>
-      <path d="m560 850 58-145 58 145h-35l52 82H543l52-82z"/>
-      <path d="m1050 880 78-205 78 205h-48l70 110H1028l70-110z"/>
-      <path d="m1810 865 67-174 67 174h-41l61 95h-174l61-95z"/>
-      <path d="m2310 880 81-210 81 210h-49l72 110h-208l72-110z"/>
-      <path d="m2760 860 61-160 61 160h-37l56 90h-160l56-90z"/>
-    </g>
-  </svg>
+<div class="panorama-viewport">
+  <div class="panorama-scene">
+    <img class="panorama-image" src="assets/gallery-panorama.png" alt="" draggable="false">
+    <img id="left-painting" class="gallery-painting" src="assets/gallery-dawn.svg" alt="Original illustration of layered mountains at sunrise over a lake" hidden>
+    <p id="left-painting-label" class="painting-label" hidden>Most Commented This Week</p>
+    <p id="left-painting-title" class="gallery-title" hidden>Dawn over Stillwater</p>
+    <img id="center-painting" class="gallery-painting" src="assets/gallery-bloom.svg" alt="Original botanical still life with flowers in a vase" hidden>
+    <p id="center-painting-label" class="painting-label" hidden>Top Rated This Week</p>
+    <p id="center-painting-title" class="gallery-title" hidden>A Quiet Bloom</p>
+    <img id="uploaded-painting" class="gallery-painting" hidden alt="">
+    <p id="painting-label" class="painting-label" hidden>Your Picture Today</p>
+    <p id="painting-title" class="gallery-title" hidden></p>
+    <img id="right-painting" class="gallery-painting" src="assets/gallery-dusk.svg" alt="Original illustration of a glowing city at dusk" hidden>
+    <p id="right-painting-label" class="painting-label" hidden>Most Shared This Week</p>
+    <p id="right-painting-title" class="gallery-title" hidden>Lights at Dusk</p>
+  </div>
 </div>
-<center>
-  <header>
-    <h1>Group 2<h1/>
-  </header>
-  <main>
-    <section>
-      <h2>Anson and Abraham<h2/>
-    </section>
-    <section>
-      <h2>Designers<h2/>
-    </section>
-  </main>
-  <footer>
-    <h3>2026<h3/>
-  </footer>
-  </center>
+  <h1 class="page-title">A Museum of My Day</h1>
   <nav class="panorama-controls" aria-label="Panorama controls">
     <button id="pan-left" type="button" aria-label="Show the left side">←</button>
     <button id="pan-right" type="button" aria-label="Show the right side">→</button>
   </nav>
+  <a class="start-button" href="test.html">Start</a>
   <script>
     const page = document.body;
     const panorama = document.querySelector(".panorama-image");
+    const panoramaScene = document.querySelector(".panorama-scene");
+    const startButton = document.querySelector(".start-button");
+    const uploadedPainting = document.getElementById("uploaded-painting");
+    const paintingLabel = document.getElementById("painting-label");
+    const paintingTitle = document.getElementById("painting-title");
+    const uploadedFrame = { left: 1016, top: 246, right: 1123, bottom: 405 };
+    const uploadedTitleX = 1069.5;
+    const uploadedLabelY = 220;
+    const galleryPaintings = [
+      {
+        image: document.getElementById("left-painting"),
+        title: document.getElementById("left-painting-title"),
+        label: document.getElementById("left-painting-label"),
+        frame: { left: 359, top: 262, right: 540, bottom: 386 },
+        titleX: 449.5,
+        titleY: 397,
+        labelY: 236
+      },
+      {
+        image: document.getElementById("center-painting"),
+        title: document.getElementById("center-painting-title"),
+        label: document.getElementById("center-painting-label"),
+        frame: { left: 704, top: 232, right: 839, bottom: 418 },
+        titleX: 771.5,
+        titleY: 428,
+        labelY: 206
+      },
+      {
+        image: document.getElementById("right-painting"),
+        title: document.getElementById("right-painting-title"),
+        label: document.getElementById("right-painting-label"),
+        frame: { left: 1307, top: 261, right: 1479, bottom: 387 },
+        titleX: 1393,
+        titleY: 397,
+        labelY: 235
+      }
+    ];
     const leftButton = document.getElementById("pan-left");
     const rightButton = document.getElementById("pan-right");
     let offset = 0;
     let startX;
 
+    const positionGalleryPaintings = () => {
+      if (!panorama.naturalWidth) return;
+      const width = panoramaScene.clientWidth;
+      const height = panoramaScene.clientHeight;
+      const scale = Math.max(width / panorama.naturalWidth, height / panorama.naturalHeight);
+      const renderedWidth = panorama.naturalWidth * scale;
+      const renderedHeight = panorama.naturalHeight * scale;
+      const imageLeft = (width - renderedWidth) * 0.5;
+      const imageTop = (height - renderedHeight) * 0.35;
+      const paintings = [...galleryPaintings];
+      paintingLabel.style.left = `${imageLeft + uploadedTitleX * scale}px`;
+      paintingLabel.style.top = `${imageTop + uploadedLabelY * scale}px`;
+      paintingLabel.style.fontSize = `${12 * scale}px`;
+      paintingLabel.hidden = false;
+
+      if (!uploadedPainting.hidden) {
+        paintings.push({
+          image: uploadedPainting,
+          title: paintingTitle,
+          frame: uploadedFrame,
+          titleX: uploadedTitleX,
+          titleY: 416
+        });
+      }
+
+      paintings.forEach(({ image, title, label, frame, titleX, titleY, labelY }) => {
+        image.style.left = `${imageLeft + frame.left * scale}px`;
+        image.style.top = `${imageTop + frame.top * scale}px`;
+        image.style.width = `${(frame.right - frame.left) * scale}px`;
+        image.style.height = `${(frame.bottom - frame.top) * scale}px`;
+        if (label) {
+          label.style.left = `${imageLeft + titleX * scale}px`;
+          label.style.top = `${imageTop + labelY * scale}px`;
+          label.style.fontSize = `${12 * scale}px`;
+          label.hidden = false;
+        }
+        title.style.left = `${imageLeft + titleX * scale}px`;
+        title.style.top = `${imageTop + titleY * scale}px`;
+        title.style.width = `${240 * scale}px`;
+        title.style.fontSize = `${18 * scale}px`;
+        image.hidden = false;
+        title.hidden = false;
+      });
+    };
+
+    try {
+      const savedImage = sessionStorage.getItem("submittedImage");
+      const upload = savedImage ? JSON.parse(savedImage) : null;
+      if (upload && typeof upload.data === "string" && upload.data.startsWith("data:image/")) {
+        uploadedPainting.src = upload.data;
+        uploadedPainting.alt = typeof upload.title === "string" && upload.title.trim()
+          ? `Uploaded painting: ${upload.title.trim()}`
+          : "Uploaded painting";
+        uploadedPainting.hidden = false;
+        startButton.href = "social media.html";
+        if (typeof upload.title === "string" && upload.title.trim()) {
+          paintingTitle.textContent = upload.title.trim();
+          paintingTitle.hidden = false;
+        }
+      }
+    } catch (error) {
+      console.error("Could not load the uploaded painting from this browser session.", error);
+    }
+
+    panorama.addEventListener("load", positionGalleryPaintings);
+
     const movePanorama = (nextOffset) => {
-      const limit = window.innerWidth;
-      offset = Math.max(-limit, Math.min(limit, nextOffset));
-      panorama.style.setProperty("--panorama-offset", `${offset}px`);
-      leftButton.disabled = offset >= limit;
-      rightButton.disabled = offset <= -limit;
+      const maxOffset = Math.max(0, (panoramaScene.getBoundingClientRect().width - window.innerWidth) / 2);
+      const minOffset = -maxOffset;
+      offset = Math.max(minOffset, Math.min(maxOffset, nextOffset));
+      panoramaScene.style.setProperty("--panorama-offset", `${offset}px`);
+      leftButton.disabled = offset >= maxOffset;
+      rightButton.disabled = offset <= minOffset;
+      positionGalleryPaintings();
     };
 
     page.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-      if (event.target.closest(".panorama-controls")) return;
+      if (event.target.closest(".panorama-controls, .audio-controls, .start-button")) return;
       startX = event.clientX;
       page.classList.add("dragging");
       page.setPointerCapture(event.pointerId);
@@ -167,7 +371,11 @@
     rightButton.addEventListener("click", () => movePanorama(offset - window.innerWidth * 0.75));
 
     window.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowLeft") {
+      if (event.key === "Enter") {
+        if (event.target instanceof Element && event.target.closest("a, button, input, textarea, select, [contenteditable]")) return;
+        event.preventDefault();
+        startButton.click();
+      } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         movePanorama(offset + window.innerWidth * 0.75);
       } else if (event.key === "ArrowRight") {

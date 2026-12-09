@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="coast-sky" x2="0" y2="1">
+      <stop stop-color="#a8d7e2"/>
+      <stop offset="1" stop-color="#f1c7a6"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#3b8c9b"/>
+      <stop offset="1" stop-color="#174d68"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#coast-sky)"/>
+  <circle cx="850" cy="245" r="92" fill="#ffe4b2"/>
+  <path d="M0 405q160-35 320 0t320 0 320 0 240 0v395H0z" fill="url(#sea)"/>
+  <path d="M0 520q180-48 360 0t360 0 480 0M0 640q140-35 280 0t280 0 280 0 360 0" fill="none" stroke="#c4e1d8" stroke-width="13" opacity=".8"/>
+  <path d="M0 455q180-85 360 0v345H0z" fill="#263f47"/>
+  <path d="M0 440q150-90 310-20-45 38-105 48-120 22-205 80z" fill="#395d50"/>
+  <path d="M0 705q170-36 340 0v95H0z" fill="#d2a27a"/>
+</svg>
