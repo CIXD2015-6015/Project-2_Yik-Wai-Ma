@@ -1,264 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="feed-page">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Social Media Feed</title>
-    <link rel="stylesheet" href="assets/audio-controls.css">
-    <script src="assets/audio-controls.js" defer></script>
-    <style>
-      body {
-        min-height: 100vh;
-        margin: 0;
-        background: #f0f2f5;
-        color: #242526;
-        font-family: Arial, sans-serif;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      .top-bar {
-        display: flex;
-        min-height: 74px;
-        box-sizing: border-box;
-        align-items: center;
-        padding: 16px 24px;
-        background: #fff;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-      }
-      .top-bar a {
-        color: #5b4534;
-        font-family: "Brush Script MT", "Segoe Script", cursive;
-        font-size: clamp(22px, 5vw, 30px);
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-        transition: color 140ms ease, text-shadow 140ms ease;
-      }
-      .top-bar a:hover {
-        color: #9a6b45;
-        text-decoration: none;
-        text-shadow: 0 1px 5px rgba(154, 107, 69, 0.3);
-      }
-      .top-bar a:active {
-        color: #7a5234;
-        text-shadow: 0 1px 3px rgba(154, 107, 69, 0.35);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .top-bar a {
-          transition: none;
-        }
-      }
-      main {
-        width: min(640px, calc(100% - 32px));
-        margin: 32px auto;
-      }
-      h1 {
-        margin: 0 0 20px;
-        font-size: 26px;
-      }
-      .feed {
-        display: grid;
-        gap: 24px;
-      }
-      .post {
-        overflow: hidden;
-        border-radius: 12px;
-        background: #fff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-      }
-      .post-header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 16px;
-      }
-      .avatar {
-        display: grid;
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
-        place-items: center;
-        border-radius: 50%;
-        color: #fff;
-        font-size: 20px;
-        font-weight: 700;
-      }
-      .profile {
-        display: grid;
-        gap: 4px;
-      }
-      .profile small, .post-stats {
-        color: #65676b;
-      }
-      .post-image {
-        display: block;
-        width: 100%;
-        max-height: 70vh;
-        background: #ece9e6;
-        object-fit: contain;
-      }
-      .caption {
-        padding: 16px;
-        font-size: 18px;
-        font-weight: 600;
-      }
-      .post-stats {
-        display: flex;
-        justify-content: space-between;
-        padding: 12px 16px;
-        border-bottom: 1px solid #e4e6eb;
-        font-size: 14px;
-      }
-      .post-actions {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        padding: 8px;
-        color: #65676b;
-        text-align: center;
-      }
-      .post-actions button {
-        padding: 10px 4px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: inherit;
-        font: inherit;
-      }
-      .post-actions button {
-        cursor: pointer;
-      }
-      .post-actions button:hover {
-        background: #f0f2f5;
-      }
-      .post-actions button.liked {
-        color: #d93050;
-        font-weight: 700;
-      }
-      .post-panel {
-        padding: 16px;
-        border-top: 1px solid #e4e6eb;
-      }
-      .comment-list {
-        display: grid;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .comment-entry {
-        display: grid;
-        gap: 6px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: #f0f2f5;
-      }
-      .comment-author {
-        font-size: 14px;
-      }
-      .comment-text {
-        margin: 0;
-        overflow-wrap: anywhere;
-      }
-      .comment-reactions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .comment-reaction {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 7px;
-        border: 1px solid #d6d9de;
-        border-radius: 999px;
-        background: #fff;
-        color: #4b4f56;
-        font: inherit;
-        font-size: 13px;
-        cursor: pointer;
-      }
-      .comment-reaction[aria-pressed="true"] {
-        border-color: #6b826b;
-        background: #e6eee6;
-        color: #38543a;
-      }
-      .comment-reaction:focus-visible {
-        outline: 2px solid #9a6b45;
-        outline-offset: 2px;
-      }
-      .comment-form, .share-row {
-        display: flex;
-        gap: 8px;
-      }
-      .comment-input, .share-url {
-        box-sizing: border-box;
-        min-width: 0;
-        flex: 1;
-        padding: 10px 12px;
-        border: 1px solid #ccd0d5;
-        border-radius: 6px;
-        font: inherit;
-      }
-      .panel-button {
-        padding: 10px 14px;
-        border: 0;
-        border-radius: 6px;
-        background: #333;
-        color: #fff;
-        font: inherit;
-        cursor: pointer;
-      }
-      .panel-button:hover {
-        background: #514740;
-      }
-      .panel-note, .panel-feedback {
-        margin: 0 0 10px;
-        color: #65676b;
-        font-size: 14px;
-      }
-      .panel-feedback {
-        margin: 8px 0 0;
-      }
-      .post-actions button:focus-visible, .top-bar a:focus-visible, .panel-button:focus-visible {
-        outline: 3px solid #9a6b45;
-        outline-offset: 3px;
-      }
-      #feed-status {
-        padding: 16px;
-        border-radius: 12px;
-        background: #fff;
-        color: #65676b;
-      }
-      .edit-link {
-        display: inline-block;
-        margin-top: 0;
-        padding: 12px 20px;
-        border-radius: 6px;
-        background: #333;
-        color: #fff;
-        text-decoration: none;
-      }
-      .post-edit-link {
-        flex: 0 0 auto;
-        margin-left: auto;
-        padding: 8px 10px;
-        font-size: 14px;
-        white-space: nowrap;
-      }
-      .edit-link:hover {
-        background: #514740;
-      }
-      .edit-link:focus-visible {
-        outline: 3px solid #9a6b45;
-        outline-offset: 3px;
-      }
-      @media (max-width: 480px) {
-        .post-actions {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
   </head>
-  <body>
+  <body class="feed-page">
     <header class="top-bar">
       <a href="index.html">A Museum of My Day</a>
     </header>
@@ -268,7 +17,7 @@
       <section id="feed" class="feed" aria-label="Community posts">
         <article id="your-post" class="post" aria-label="Your post" hidden>
           <header class="post-header">
-            <div class="avatar" style="background:#6b826b" aria-hidden="true">A</div>
+            <div class="avatar avatar-you" aria-hidden="true">A</div>
             <div class="profile">
               <strong>You</strong>
               <small>Just now · Shared with everyone</small>
@@ -290,7 +39,7 @@
 
         <article id="post-maya" class="post" aria-label="Post by Maya Chen" data-comment-preview="That sunrise looks so peaceful." data-comment-author="Oliver Reed">
           <header class="post-header">
-            <div class="avatar" style="background:#bd705c" aria-hidden="true">M</div>
+            <div class="avatar avatar-maya" aria-hidden="true">M</div>
             <div class="profile">
               <strong>Maya Chen</strong>
               <small>2 hours ago · Shared with everyone</small>
@@ -311,7 +60,7 @@
 
         <article id="post-leo" class="post" aria-label="Post by Leo Martin" data-comment-preview="A perfect spot for an afternoon break." data-comment-author="Jun Park">
           <header class="post-header">
-            <div class="avatar" style="background:#92775b" aria-hidden="true">L</div>
+            <div class="avatar avatar-leo" aria-hidden="true">L</div>
             <div class="profile">
               <strong>Leo Martin</strong>
               <small>Yesterday · Shared with everyone</small>
@@ -332,7 +81,7 @@
 
         <article id="post-sofia" class="post" aria-label="Post by Sofia Alvarez" data-comment-preview="The colors are beautiful!" data-comment-author="Amara Lopez">
           <header class="post-header">
-            <div class="avatar" style="background:#718c69" aria-hidden="true">S</div>
+            <div class="avatar avatar-sofia" aria-hidden="true">S</div>
             <div class="profile">
               <strong>Sofia Alvarez</strong>
               <small>Yesterday · Shared with everyone</small>
@@ -353,7 +102,7 @@
 
         <article id="post-noah" class="post" aria-label="Post by Noah Williams" data-comment-preview="The city lights look amazing." data-comment-author="Ella Wong">
           <header class="post-header">
-            <div class="avatar" style="background:#54758a" aria-hidden="true">N</div>
+            <div class="avatar avatar-noah" aria-hidden="true">N</div>
             <div class="profile">
               <strong>Noah Williams</strong>
               <small>2 days ago · Shared with everyone</small>
@@ -374,7 +123,7 @@
 
         <article id="post-aisha" class="post" aria-label="Post by Aisha Patel" data-comment-preview="I could stay by the water all day." data-comment-author="Ben Carter">
           <header class="post-header">
-            <div class="avatar" style="background:#5c7d85" aria-hidden="true">A</div>
+            <div class="avatar avatar-aisha" aria-hidden="true">A</div>
             <div class="profile">
               <strong>Aisha Patel</strong>
               <small>3 days ago · Shared with everyone</small>
@@ -412,179 +161,6 @@
         </section>
       </template>
     </main>
-    <script>
-      const feedStatus = document.getElementById("feed-status");
-      const yourPost = document.getElementById("your-post");
-      const yourImage = document.getElementById("your-image");
-      const yourCaption = document.getElementById("your-caption");
-      const reactionOptions = [
-        { type: "like", label: "Like", emoji: "👍" },
-        { type: "love", label: "Love", emoji: "❤️" },
-        { type: "haha", label: "Haha", emoji: "😂" },
-        { type: "sad", label: "Sad", emoji: "😢" },
-        { type: "angry", label: "Angry", emoji: "😡" },
-        { type: "wow", label: "Wow", emoji: "😮" }
-      ];
-      let upload;
 
-      const setReactionCount = (button, count) => {
-        button.dataset.count = String(count);
-        button.querySelector(".reaction-count").textContent = String(count);
-        button.setAttribute("aria-label", `${button.dataset.label} reaction, ${count}`);
-      };
-
-      const createCommentEntry = (authorName, text) => {
-        const comment = document.createElement("div");
-        comment.className = "comment-entry";
-        const author = document.createElement("strong");
-        author.className = "comment-author";
-        author.textContent = authorName;
-        const content = document.createElement("p");
-        content.className = "comment-text";
-        content.textContent = text;
-        const reactions = document.createElement("div");
-        reactions.className = "comment-reactions";
-        reactions.setAttribute("role", "group");
-        reactions.setAttribute("aria-label", `Reactions to ${authorName}'s comment`);
-
-        reactionOptions.forEach((option) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "comment-reaction";
-          button.dataset.reaction = option.type;
-          button.dataset.label = option.label;
-          button.dataset.count = "0";
-          button.title = option.label;
-          button.setAttribute("aria-label", `${option.label} reaction, 0`);
-          button.setAttribute("aria-pressed", "false");
-          const emoji = document.createElement("span");
-          emoji.textContent = option.emoji;
-          emoji.setAttribute("aria-hidden", "true");
-          const count = document.createElement("span");
-          count.className = "reaction-count";
-          count.textContent = "0";
-          button.append(emoji, count);
-          button.addEventListener("click", () => {
-            const currentReaction = comment.dataset.myReaction;
-            if (currentReaction === option.type) {
-              setReactionCount(button, Number(button.dataset.count) - 1);
-              button.setAttribute("aria-pressed", "false");
-              delete comment.dataset.myReaction;
-              return;
-            }
-            if (currentReaction) {
-              const previousButton = reactions.querySelector(`[data-reaction="${currentReaction}"]`);
-              setReactionCount(previousButton, Number(previousButton.dataset.count) - 1);
-              previousButton.setAttribute("aria-pressed", "false");
-            }
-            setReactionCount(button, Number(button.dataset.count) + 1);
-            button.setAttribute("aria-pressed", "true");
-            comment.dataset.myReaction = option.type;
-          });
-          reactions.append(button);
-        });
-
-        comment.append(author, content, reactions);
-        return comment;
-      };
-
-      try {
-        const savedImage = sessionStorage.getItem("submittedImage");
-        upload = savedImage ? JSON.parse(savedImage) : null;
-      } catch (error) {
-        feedStatus.textContent = "Could not load your post from this browser session.";
-      }
-
-      if (upload && typeof upload.name === "string" && typeof upload.data === "string" && upload.data.startsWith("data:image/")) {
-        yourImage.src = upload.data;
-        yourCaption.textContent = typeof upload.title === "string" && upload.title.trim()
-          ? upload.title.trim()
-          : "A moment from my day";
-        yourPost.hidden = false;
-        feedStatus.hidden = true;
-      } else if (!feedStatus.textContent || feedStatus.textContent === "Loading your post...") {
-        feedStatus.textContent = "No post found. Upload an image to add your post to the feed.";
-      }
-
-      document.querySelectorAll(".like-button").forEach((button) => {
-        button.addEventListener("click", () => {
-          const liked = button.getAttribute("aria-pressed") === "true";
-          const count = Number(button.dataset.likes);
-          const nextCount = count + (liked ? -1 : 1);
-          button.dataset.likes = String(nextCount);
-          button.setAttribute("aria-pressed", String(!liked));
-          button.classList.toggle("liked", !liked);
-          button.textContent = liked ? "♡ Like" : "♥ Liked";
-          button.closest(".post").querySelector(".like-count").textContent =
-            `${nextCount} ${nextCount === 1 ? "like" : "likes"}`;
-        });
-      });
-
-      document.querySelectorAll(".post").forEach((post) => {
-        post.append(document.getElementById("post-panels-template").content.cloneNode(true));
-
-        const previewComment = post.dataset.commentPreview;
-        if (previewComment) {
-          post.querySelector(".comment-list").append(
-            createCommentEntry(post.dataset.commentAuthor, previewComment)
-          );
-        }
-
-        post.querySelectorAll(".section-toggle").forEach((button) => {
-          const panel = post.querySelector(`.${button.dataset.panel}-panel`);
-          button.addEventListener("click", () => {
-            const shouldOpen = panel.hidden;
-            post.querySelectorAll(".post-panel").forEach((otherPanel) => {
-              otherPanel.hidden = true;
-            });
-            post.querySelectorAll(".section-toggle").forEach((otherButton) => {
-              otherButton.setAttribute("aria-expanded", "false");
-            });
-            panel.hidden = !shouldOpen;
-            button.setAttribute("aria-expanded", String(shouldOpen));
-          });
-        });
-
-        const commentForm = post.querySelector(".comment-form");
-        const commentInput = post.querySelector(".comment-input");
-        const commentList = post.querySelector(".comment-list");
-        const commentFeedback = commentForm.nextElementSibling;
-        commentForm.addEventListener("submit", (event) => {
-          event.preventDefault();
-          const text = commentInput.value.trim();
-          if (!text) {
-            commentFeedback.textContent = "Write a comment before adding it.";
-            commentInput.focus();
-            return;
-          }
-
-          commentList.append(createCommentEntry("You", text));
-          commentInput.value = "";
-          commentFeedback.textContent = "";
-
-          const countElement = post.querySelector(".comment-count");
-          const nextCount = Number(countElement.dataset.count) + 1;
-          countElement.dataset.count = String(nextCount);
-          countElement.textContent = `${nextCount} ${nextCount === 1 ? "comment" : "comments"}`;
-        });
-
-        const shareUrl = post.querySelector(".share-url");
-        const shareFeedback = shareUrl.closest(".share-panel").querySelector(".panel-feedback");
-        shareUrl.value = `${window.location.href.split("#")[0]}#${post.id}`;
-        post.querySelector(".copy-link").addEventListener("click", async () => {
-          try {
-            if (!navigator.clipboard || !navigator.clipboard.writeText) {
-              throw new Error("Clipboard access is unavailable.");
-            }
-            await navigator.clipboard.writeText(shareUrl.value);
-            shareFeedback.textContent = "Local link copied.";
-          } catch (error) {
-            shareUrl.focus();
-            shareUrl.select();
-            shareFeedback.textContent = "Clipboard unavailable. Select and copy the local link above.";
-          }
-        });
-      });
-    </script>
   </body>
 </html>
